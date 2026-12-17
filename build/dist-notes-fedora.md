@@ -1,5 +1,7 @@
 # Dist notes — Fedora / RHEL-подібні
 
+> Мова: **Українська** · [English (dist-notes-fedora.en.md)](dist-notes-fedora.en.md)
+
 **Політика v0.1 (D12):** Fedora smoke **не обов’язковий** для тегу. Статус: **deferred** — після готовності базової системи (зафіксовано 2026-11-14). Best-effort нотатки нижче лишаються валідними.
 
 ## Для збірки

@@ -1,5 +1,7 @@
 # Dist notes — Ubuntu / Debian-сімейство
 
+> Мова: **Українська** · [English (dist-notes-ubuntu.en.md)](dist-notes-ubuntu.en.md)
+
 **Політика v0.1 (D12):** Ubuntu — **обов’язковий** dist smoke для тегу; Arch/Fedora — пізніше / best-effort.
 
 ## Для збірки
