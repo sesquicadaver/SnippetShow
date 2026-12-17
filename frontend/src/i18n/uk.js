@@ -1,10 +1,11 @@
-/** Ukrainian UI strings for SnippetShow (D3). English dictionary can be added later. */
+/** Ukrainian UI strings for SnippetShow (D3 / SS-67). */
 export const uk = {
   brand: 'SnippetShow',
   subtitle: 'Linux Command Wiki & Script Builder',
   loading: 'Завантаження…',
   phaseShell: 'Script Builder & Polish (фаза 4)',
   phaseHint: 'Конструктор скриптів, JSON backup, збірка ELF.',
+  phaseStatus: 'Фаза 4: Script Builder, JSON backup, збірка Ubuntu/Arch/Fedora',
 
   modeInstalled: 'Встановлені',
   modeFavorites: 'Обрані',
@@ -142,6 +143,17 @@ export const uk = {
 
   countPrograms: '{n} програм',
   selected: 'Обрано: {name}',
+
+  langLabel: 'Мова',
+  langUk: 'Українська',
+  langEn: 'English',
+  ariaToolbar: 'Керування Wiki',
+  ariaMode: 'Режим списку',
+  ariaNav: 'Список програм',
+  ariaWiki: 'Wiki',
+  ariaBuilder: 'Script Builder',
+  braceVariant: '(варіант: {alt})',
+  wailsUnavailable: 'Wails API недоступний (перегляд без бекенду)',
 };
 
 export default uk;

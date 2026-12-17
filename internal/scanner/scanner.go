@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"snippetshow/internal/i18n"
 )
 
 // ErrUnsupportedPM is returned when no known package manager is available.
@@ -259,12 +261,12 @@ func InstallCommand(pm PackageManager, pkg string) string {
 func CacheHint(pm PackageManager) string {
 	switch pm {
 	case PMDpkg:
-		return "Кеш пакетів порожній. Оновіть: sudo apt update"
+		return i18n.T("cache.empty.apt")
 	case PMPacman:
-		return "Кеш пакетів порожній. Оновіть: sudo pacman -Sy"
+		return i18n.T("cache.empty.pacman")
 	case PMRpmDnf:
-		return "Кеш пакетів порожній. Оновіть: sudo dnf makecache"
+		return i18n.T("cache.empty.dnf")
 	default:
-		return "Кеш пакетів порожній або пакетний менеджер невідомий."
+		return i18n.T("cache.empty.unknown")
 	}
 }

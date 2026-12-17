@@ -1,4 +1,4 @@
-import uk from '../i18n/uk.js';
+import { L } from '../i18n/index.js';
 
 /** SS-41: name-only rows are shorter without summary/status columns. */
 const ROW_H = 36;
@@ -57,7 +57,7 @@ export function shouldShowFavoriteControl(p) {
  */
 export function renderNavigator(host, state) {
   const programs = state.programs || [];
-  const emptyHint = state.mode === 'all' ? uk.emptyAllHint : uk.emptyInstalledHint;
+  const emptyHint = state.mode === 'all' ? L().emptyAllHint : L().emptyInstalledHint;
 
   // Keep latest state before any early return so scroll repaints stay current (SS-23).
   host._navState = state;
@@ -69,8 +69,8 @@ export function renderNavigator(host, state) {
           <span class="nav-count"></span>
         </div>
         <div class="nav-table-head" aria-hidden="true">
-          <span class="nav-col-fav">${esc(uk.colFavorite || uk.favoriteAdd)}</span>
-          <span>${esc(uk.colName)}</span>
+          <span class="nav-col-fav">${esc(L().colFavorite || L().favoriteAdd)}</span>
+          <span>${esc(L().colName)}</span>
         </div>
         <div class="nav-scroll" tabindex="0">
           <div class="nav-spacer"></div>
@@ -88,19 +88,19 @@ export function renderNavigator(host, state) {
   const countEl = host.querySelector('.nav-count');
   const emptyEl = host.querySelector('.nav-empty');
   const scroll = host.querySelector('.nav-scroll');
-  countEl.textContent = fmt(uk.countPrograms, { n: programs.length });
+  countEl.textContent = fmt(L().countPrograms, { n: programs.length });
 
   if (state.loading) {
     emptyEl.hidden = false;
-    emptyEl.textContent = uk.statusLoadingList;
+    emptyEl.textContent = L().statusLoadingList;
     scroll.hidden = true;
     return;
   }
 
   if (programs.length === 0) {
     emptyEl.hidden = false;
-    const favHint = state.mode === 'favorites' ? (uk.emptyFavorites || emptyHint) : emptyHint;
-    emptyEl.innerHTML = `<strong>${esc(uk.emptyList)}</strong><p>${esc(favHint)}</p>`;
+    const favHint = state.mode === 'favorites' ? (L().emptyFavorites || emptyHint) : emptyHint;
+    emptyEl.innerHTML = `<strong>${esc(L().emptyList)}</strong><p>${esc(favHint)}</p>`;
     scroll.hidden = true;
     return;
   }
@@ -130,12 +130,12 @@ function paintWindow(host) {
     const selected = st.selected === p.name;
     const installed = !!p.isInstalled;
     const showFav = shouldShowFavoriteControl(p);
-    const favLabel = p.isFavorite ? (uk.favoriteOn || uk.favoriteRemove) : uk.favoriteAdd;
+    const favLabel = p.isFavorite ? (L().favoriteOn || L().favoriteRemove) : L().favoriteAdd;
     rows.push(`
       <div class="nav-row ${selected ? 'is-selected' : ''} ${installed ? 'is-installed' : 'is-missing'}"
         style="height:${ROW_H}px">
         ${showFav ? `
-          <label class="nav-fav-label ${p.isFavorite ? 'is-on' : ''}" title="${esc(p.isFavorite ? uk.favoriteRemove : uk.favoriteAdd)}">
+          <label class="nav-fav-label ${p.isFavorite ? 'is-on' : ''}" title="${esc(p.isFavorite ? L().favoriteRemove : L().favoriteAdd)}">
             <input type="checkbox" class="nav-fav-check" data-fav="${esc(p.name)}"
               ${p.isFavorite ? 'checked' : ''}
               aria-label="${esc(favLabel)}"/>

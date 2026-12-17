@@ -8,6 +8,7 @@ import (
 
 	"snippetshow/internal/clipboard"
 	"snippetshow/internal/db"
+	"snippetshow/internal/i18n"
 	"snippetshow/internal/safety"
 	"snippetshow/internal/scriptbuilder"
 	"snippetshow/internal/terminal"
@@ -100,7 +101,7 @@ func (a *API) UpdateSnippet(id int64, in SnippetInput) (*SnippetDTO, error) {
 	sn, err := a.store.UpdateUserSnippet(id, in.Title, in.Command, in.Tags)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, fmt.Errorf("сніпет #%d не знайдено", id)
+			return nil, fmt.Errorf("%s", i18n.T("snippet.not_found", id))
 		}
 		return nil, err
 	}
@@ -115,7 +116,7 @@ func (a *API) DeleteSnippet(id int64) error {
 	}
 	if err := a.store.DeleteUserSnippet(id); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return fmt.Errorf("сніпет #%d не знайдено", id)
+			return fmt.Errorf("%s", i18n.T("snippet.not_found", id))
 		}
 		return err
 	}
@@ -131,19 +132,19 @@ func (a *API) AnalyzeCommand(command string) SafetyDTO {
 // CopyText copies to clipboard via OS backends (App layer may wrap with Wails first).
 func (a *API) CopyText(text string) (CopyResponse, error) {
 	if strings.TrimSpace(text) == "" {
-		return CopyResponse{}, fmt.Errorf("немає тексту для копіювання")
+		return CopyResponse{}, fmt.Errorf("%s", i18n.T("copy.empty"))
 	}
 	if err := clipboard.Copy(text); err != nil {
 		return CopyResponse{OK: false, Message: err.Error()}, err
 	}
-	return CopyResponse{OK: true, Message: "Скопійовано"}, nil
+	return CopyResponse{OK: true, Message: i18n.T("copy.ok")}, nil
 }
 
 // RunCommand starts a terminal run, requiring confirm for dangerous constructs (P3-8…P3-10).
 func (a *API) RunCommand(req RunRequest) (RunResponse, error) {
 	cmd := strings.TrimSpace(req.Command)
 	if cmd == "" {
-		return RunResponse{Error: "порожня команда"}, fmt.Errorf("порожня команда")
+		return RunResponse{Error: i18n.T("cmd.empty")}, fmt.Errorf("%s", i18n.T("cmd.empty"))
 	}
 	// SS-25: man pages document /usr/bin/[; bash builtin `[` needs a closing `]`.
 	cmd = scriptbuilder.ResolveBuiltinShadows(cmd)
@@ -159,7 +160,7 @@ func (a *API) RunCommand(req RunRequest) (RunResponse, error) {
 
 func validateSnippet(title, command string) error {
 	if strings.TrimSpace(title) == "" || strings.TrimSpace(command) == "" {
-		return fmt.Errorf("назва і команда обовʼязкові")
+		return fmt.Errorf("%s", i18n.T("snippet.title_cmd"))
 	}
 	return nil
 }

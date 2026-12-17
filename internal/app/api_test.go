@@ -12,7 +12,9 @@ import (
 )
 
 func TestInfoDecisions(t *testing.T) {
-	info := New().Info()
+	api := New()
+	api.SetUILocale("uk")
+	info := api.Info()
 	if info.Name != "SnippetShow" {
 		t.Fatalf("name: got %q", info.Name)
 	}
@@ -31,8 +33,33 @@ func TestInfoDecisions(t *testing.T) {
 }
 
 func TestPhaseStatus(t *testing.T) {
-	if New().PhaseStatus() == "" {
+	api := New()
+	api.SetUILocale("uk")
+	uk := api.PhaseStatus()
+	if uk == "" {
 		t.Fatal("empty phase status")
+	}
+	api.SetUILocale("en")
+	en := api.PhaseStatus()
+	if en == "" {
+		t.Fatal("empty en phase status")
+	}
+	if uk == en {
+		t.Fatalf("uk and en phase status identical: %q", uk)
+	}
+	api.SetUILocale("uk")
+}
+
+func TestSetUILocale(t *testing.T) {
+	api := New()
+	if got := api.SetUILocale("en-US"); got != "en" {
+		t.Fatalf("got %q", got)
+	}
+	if api.Info().UILocale != "en" {
+		t.Fatalf("info locale %q", api.Info().UILocale)
+	}
+	if got := api.SetUILocale("uk"); got != "uk" {
+		t.Fatalf("got %q", got)
 	}
 }
 

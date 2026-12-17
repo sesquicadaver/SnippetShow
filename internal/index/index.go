@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"snippetshow/internal/db"
+	"snippetshow/internal/i18n"
 	"snippetshow/internal/manparser"
 	"snippetshow/internal/scanner"
 )
@@ -80,7 +81,7 @@ func (u *Updater) syncInstalled(ctx context.Context, parseFavorites bool, progre
 		case <-ctx.Done():
 		}
 	}
-	send(Progress{Phase: "scan", Message: "Сканування встановлених програм"})
+	send(Progress{Phase: "scan", Message: i18n.T("scan.installed")})
 
 	names, err := u.Scanner.ScanExecutableNames()
 	if err != nil {
@@ -125,7 +126,7 @@ func (u *Updater) syncInstalled(ctx context.Context, parseFavorites bool, progre
 			}
 		}
 	}
-	send(Progress{Phase: "done", Message: fmt.Sprintf("Оновлено %d пакетів", res.Added+res.Updated+res.MarkedGone)})
+	send(Progress{Phase: "done", Message: i18n.T("index.updated", res.Added+res.Updated+res.MarkedGone)})
 	return res, nil
 }
 
@@ -143,7 +144,7 @@ func (u *Updater) EnrichMetadata(ctx context.Context, progress chan<- Progress) 
 		case <-ctx.Done():
 		}
 	}
-	send(Progress{Phase: "enrich", Message: "Збагачення метаданих (Section / man)"})
+	send(Progress{Phase: "enrich", Message: i18n.T("enrich.meta")})
 	rows, err := u.Scanner.EnrichInstalled(ctx)
 	if err != nil {
 		return err
@@ -179,7 +180,7 @@ func (u *Updater) EnrichMetadata(ctx context.Context, progress chan<- Progress) 
 	if len(reparse) > 0 {
 		_, _ = u.parseMany(ctx, reparse, send)
 	}
-	send(Progress{Phase: "done", Message: "Метадані оновлено"})
+	send(Progress{Phase: "done", Message: i18n.T("enrich.done")})
 	return nil
 }
 
@@ -193,7 +194,7 @@ func (u *Updater) SetFavorite(ctx context.Context, name string, on bool) (*db.Pr
 		return nil, err
 	}
 	if !p.IsInstalled {
-		return nil, fmt.Errorf("обрані лише для встановлених PATH-команд (D13.6)")
+		return nil, fmt.Errorf("%s", i18n.T("favorite.installed_only"))
 	}
 	if !on {
 		if err := u.Store.ClearManCommands(p.ID); err != nil {
@@ -219,7 +220,7 @@ func (u *Updater) SetFavorite(ctx context.Context, name string, on bool) (*db.Pr
 
 // parseMany parses man pages via the worker pool (M1 / ТЗ §2.2) and persists results.
 func (u *Updater) parseMany(ctx context.Context, names []string, send func(Progress)) (int, error) {
-	send(Progress{Phase: "parse", Total: len(names), Message: "Парсинг man"})
+	send(Progress{Phase: "parse", Total: len(names), Message: i18n.T("parse.man")})
 	workers := u.Workers
 	if workers < 1 {
 		workers = 4
@@ -277,7 +278,7 @@ func (u *Updater) applyParsedOptions(ctx context.Context, name string, opts []ma
 	}
 	if len(opts) == 0 {
 		_ = u.Store.SetManStatus(p.ID, db.ManStatusAbsent, false)
-		return fmt.Errorf("man без прапорців для %q", name)
+		return fmt.Errorf("%s", i18n.T("man.no_flags", name))
 	}
 	cmds := make([]db.ManCommand, 0, len(opts))
 	for _, o := range opts {
@@ -334,7 +335,7 @@ func (u *Updater) SyncRepoCatalog(ctx context.Context, progress chan<- Progress)
 		case <-ctx.Done():
 		}
 	}
-	send(Progress{Phase: "catalog", Message: "Читання каталогу репозиторію"})
+	send(Progress{Phase: "catalog", Message: i18n.T("catalog.reading")})
 	cat, err := u.Scanner.ListRepoCatalog(ctx)
 	out := CatalogSyncResult{Status: cat.Status, Hint: cat.Hint, Total: len(cat.Packages)}
 	if err != nil {
@@ -368,6 +369,6 @@ func (u *Updater) SyncRepoCatalog(ctx context.Context, progress chan<- Progress)
 		return out, err
 	}
 	out.Added = added
-	send(Progress{Phase: "done", Message: fmt.Sprintf("Каталог: додано %d пакетів", out.Added)})
+	send(Progress{Phase: "done", Message: i18n.T("catalog.added", out.Added)})
 	return out, nil
 }

@@ -6,7 +6,7 @@
 |---|---------|---------|---------------|
 | **D1** | Бренд / ID пакета / шлях БД | **UI-назва:** SnippetShow; **продуктовий підзаголовок:** Linux Command Wiki & Script Builder (title вікна); toolbar показує лише бренд (SS-36d); **шлях БД:** `~/.local/share/linux-cmd-wiki/wiki.db`; **module / binary:** `snippetshow` / `SnippetShow` | Стабільний шлях БД; бренд репо видимий у вікні |
 | **D2** | Vanilla JS vs Svelte | **Vanilla JS + мінімальний CSS** (Vite лише як бандлер); Svelte — опційний апгрейд після фази 2 | Менше tooling, швидший cold start, простіша Wails-зв’язка |
-| **D3** | Мова UI | **Українська** як основна для першої збірки; рядки в `frontend/src/i18n/uk.js` | Робоча мова команди; словник готує EN пізніше |
+| **D3** | Мова UI | **uk + en** (SS-67): словники `frontend/src/i18n/{uk,en}.js` + Go `internal/i18n`; перемикач у toolbar; persist `localStorage` (`snippetshow.uiLocale`). **Default:** збережений вибір → system/UI locale якщо `uk`/`en` → інакше **`uk`**. Системний контент (man/whatis/Section) не перекладається | Аудиторія продукту UA; EN для ширшого доступу; без змішаного chrome |
 | **D4** | Ліцензія | **MIT** (`LICENSE`) | Типово для локальних OSS desktop утиліт |
 | **D5** | Порожній/застарілий package cache | Режим «Пакети»: порожній стан + підказка оновити кеш (`apt update` / `pacman -Sy` / `dnf makecache`); не падати | UX без вигаданих даних |
 | **D6** | Man для невстановлених | **Ні** у MVP: summary з репо + install-команда; man — лише для встановлених (і далі — лише Обрані, D13) | Уникає парсу відсутніх man |

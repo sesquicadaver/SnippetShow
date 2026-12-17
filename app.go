@@ -41,6 +41,11 @@ func (a *App) PhaseStatus() string {
 	return a.api.PhaseStatus()
 }
 
+// SetUILocale switches uk/en for Go user-facing messages (SS-67). Returns normalized code.
+func (a *App) SetUILocale(locale string) string {
+	return a.api.SetUILocale(locale)
+}
+
 // EnsureIndexed runs a first-run scan when the local DB is empty.
 func (a *App) EnsureIndexed() (index.UpdateResult, error) {
 	return a.api.EnsureIndexed()

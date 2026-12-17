@@ -47,7 +47,7 @@ else
   run_staticcheck "./internal/..."
   if command -v node >/dev/null 2>&1; then
     echo "==> frontend unit tests (navigator/shell)"
-    node --test frontend/src/ui/*_test.mjs
+    node --test frontend/src/ui/*_test.mjs frontend/src/i18n/*_test.mjs
   fi
   echo "ci-local: OK (internal only)"
   exit 0
@@ -59,8 +59,8 @@ if [[ -f frontend/package.json ]] && command -v npm >/dev/null 2>&1; then
 fi
 
 if command -v node >/dev/null 2>&1; then
-  echo "==> frontend unit tests (navigator/shell)"
-  node --test frontend/src/ui/*_test.mjs
+  echo "==> frontend unit tests (navigator/shell/i18n)"
+  node --test frontend/src/ui/*_test.mjs frontend/src/i18n/*_test.mjs
 fi
 
 echo "==> go vet ${GO_TAGS[*]:-} ./..."

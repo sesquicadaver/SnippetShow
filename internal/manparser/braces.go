@@ -2,6 +2,8 @@ package manparser
 
 import (
 	"strings"
+
+	"snippetshow/internal/i18n"
 )
 
 // ExpandBraceAlternatives turns man syntax like "-ao{a|s|t|u}" into separate
@@ -39,8 +41,10 @@ func ExpandBraceAlternatives(flag, desc string) []Option {
 		ann := baseDesc
 		if ann != "" {
 			ann += " "
+			ann += i18n.T("brace.variant", alt)
+		} else {
+			ann = i18n.T("brace.variant_only", alt)
 		}
-		ann += "(варіант: " + alt + ")"
 		out = append(out, Option{Flag: expanded, Description: ann})
 	}
 	if len(out) == 0 {

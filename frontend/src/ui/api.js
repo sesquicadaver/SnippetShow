@@ -17,6 +17,7 @@ export function hasWails() {
 export const AppAPI = {
   AppInfo: () => call('AppInfo'),
   PhaseStatus: () => call('PhaseStatus'),
+  SetUILocale: (locale) => call('SetUILocale', locale),
   EnsureIndexed: () => call('EnsureIndexed'),
   ScanInstalled: () => call('ScanInstalled'),
   UpdateIndex: () => call('UpdateIndex'),
