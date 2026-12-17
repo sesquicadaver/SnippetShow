@@ -68,6 +68,7 @@
 | FIX-SS-47 | Letter/Section menu click-through | `.toolbar` z-index:30 (stack above `.app-body`); option pointerdown + eatNextClick |
 | FIX-SS-52 | Bootstrap enrich when categories empty | warm names-only DB: queue EnrichMetadata not only on `added > 0` |
 | FIX-SS-53 | Docs refresh + branch hygiene | remove `TOR_base.md`; rewrite README; prune stale remote branches; keep D1–D13 |
+| FIX-SS-67 | Bilingual UI + docs (uk/en) | locale tables; switcher+persist; Go `internal/i18n`; README.md + README.en.md; closes POST-03 |
 
 ## Backlog (після v0.1 / відкладено)
 
@@ -77,7 +78,7 @@
 | FIX-M9-Fedora | Dist smoke Fedora | **D12** — після готовності базової системи |
 | POST-01 | Міграція шляху БД з `linux-cmd-wiki` на бренд SnippetShow | **D11** — не до публічного релізу |
 | POST-02 | Опційний Svelte UI | Лише якщо Vanilla розростається (D2) |
-| POST-03 | EN i18n словник | Паралельно до `uk.js` |
+| POST-03 | EN i18n словник | **done** → FIX-SS-67 |
 | POST-04 | openSUSE first-class PM adapter | Зараз best-effort (DIST-01) |
 | POST-05 | GUI CI smoke з webkit | Core-тести без GUI лишаються обов’язковими; Ubuntu desktop smoke — окремо |
 | POST-06 | Idle RSS ≤ 80 МБ на webkit2gtk | **D9** — wontfix-for-v0.1; див. `docs/NFR_NOTES.md` |

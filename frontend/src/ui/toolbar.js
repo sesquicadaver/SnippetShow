@@ -1,4 +1,4 @@
-import uk from '../i18n/uk.js';
+import { L } from '../i18n/index.js';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -8,9 +8,9 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
  */
 export function letterFilterOptions() {
   return [
-    { value: 'all', label: uk.alphabetAll },
-    ...LETTERS.map((L) => ({ value: L, label: L })),
-    { value: '0-9', label: uk.alphabetDigits },
+    { value: 'all', label: L().alphabetAll },
+    ...LETTERS.map((ch) => ({ value: ch, label: ch })),
+    { value: '0-9', label: L().alphabetDigits },
   ];
 }
 
@@ -130,6 +130,8 @@ export function closeToolbarSelects(host) {
  *   onSyncCatalog: ()=>void,
  *   onExportBackup: ()=>void,
  *   onImportBackup: ()=>void,
+ *   locale?: string,
+ *   onLocale?: (locale:string)=>void,
  * }} state
  */
 export function renderToolbar(host, state) {
@@ -144,50 +146,66 @@ export function renderToolbar(host, state) {
   patchToolbar(host, state);
 }
 
+/** Force remount so chrome strings refresh after locale change (SS-67). */
+export function resetToolbarMount(host) {
+  if (!host) return;
+  delete host.dataset.ready;
+  host._toolbarOutsideBound = false;
+  host.innerHTML = '';
+}
+
 function mountToolbar(host) {
+  const dict = L();
   host.innerHTML = `
-    <div class="toolbar" role="toolbar" aria-label="Керування Wiki">
+    <div class="toolbar" role="toolbar" aria-label="${esc(dict.ariaToolbar)}">
       <div class="toolbar-brand">
-        <span class="toolbar-brand-name">${esc(uk.brand)}</span>
+        <span class="toolbar-brand-name">${esc(dict.brand)}</span>
       </div>
-      <div class="toolbar-modes" role="radiogroup" aria-label="Режим списку">
+      <div class="toolbar-modes" role="radiogroup" aria-label="${esc(dict.ariaMode)}">
         <label class="mode" data-mode="installed">
           <input type="radio" name="mode" value="installed"/>
-          ${esc(uk.modeInstalled)}
+          ${esc(dict.modeInstalled)}
         </label>
         <label class="mode" data-mode="favorites">
           <input type="radio" name="mode" value="favorites"/>
-          ${esc(uk.modeFavorites)}
+          ${esc(dict.modeFavorites)}
         </label>
         <label class="mode" data-mode="all">
           <input type="radio" name="mode" value="all"/>
-          ${esc(uk.modeAll)}
+          ${esc(dict.modeAll)}
         </label>
       </div>
       <div class="toolbar-search">
-        <input type="search" class="search-input" placeholder="${esc(uk.searchPlaceholder)}"
+        <input type="search" class="search-input" placeholder="${esc(dict.searchPlaceholder)}"
           value="" autocomplete="off" spellcheck="false"/>
       </div>
       <div class="toolbar-filters">
-        ${toolbarSelectMarkup('category-select', uk.filterCategoryAll)}
+        ${toolbarSelectMarkup('category-select', dict.filterCategoryAll)}
         <label class="noman-filter">
           <input type="checkbox" class="noman-input"/>
-          ${esc(uk.filterNoMan)}
+          ${esc(dict.filterNoMan)}
         </label>
-        ${toolbarSelectMarkup('letter-select', uk.alphabetFilter || 'Літера')}
+        ${toolbarSelectMarkup('letter-select', dict.alphabetFilter)}
+        <label class="lang-filter" title="${esc(dict.langLabel)}">
+          <span class="lang-filter-label">${esc(dict.langLabel)}</span>
+          <select class="lang-select" aria-label="${esc(dict.langLabel)}">
+            <option value="uk">${esc(dict.langUk)}</option>
+            <option value="en">${esc(dict.langEn)}</option>
+          </select>
+        </label>
       </div>
       <div class="toolbar-actions">
         <button type="button" class="btn btn-primary" data-action="update"></button>
         <button type="button" class="btn btn-danger" data-action="cancel" hidden
-          title="${esc(uk.cancelIndex)}">${esc(uk.cancelIndex)}</button>
-        <button type="button" class="btn" data-action="catalog" title="${esc(uk.modeAll)}">
-          ${esc(uk.syncCatalog)}
+          title="${esc(dict.cancelIndex)}">${esc(dict.cancelIndex)}</button>
+        <button type="button" class="btn" data-action="catalog" title="${esc(dict.modeAll)}">
+          ${esc(dict.syncCatalog)}
         </button>
-        <button type="button" class="btn" data-action="export-backup" title="${esc(uk.exportBackup)}">
-          ${esc(uk.exportBackup)}
+        <button type="button" class="btn" data-action="export-backup" title="${esc(dict.exportBackup)}">
+          ${esc(dict.exportBackup)}
         </button>
-        <button type="button" class="btn" data-action="import-backup" title="${esc(uk.importBackup)}">
-          ${esc(uk.importBackup)}
+        <button type="button" class="btn" data-action="import-backup" title="${esc(dict.importBackup)}">
+          ${esc(dict.importBackup)}
         </button>
       </div>
       <div class="toolbar-status" aria-live="polite">
@@ -208,6 +226,9 @@ function bindToolbarEvents(host) {
   search.addEventListener('input', () => host._toolbarState?.onQuery?.(search.value));
   host.querySelector('.noman-input')?.addEventListener('change', (e) => {
     host._toolbarState?.onNoMan?.(!!e.target.checked);
+  });
+  host.querySelector('.lang-select')?.addEventListener('change', (e) => {
+    host._toolbarState?.onLocale?.(e.target.value);
   });
 
   bindToolbarSelect(host, host.querySelector('.category-select'), (value) => {
@@ -366,7 +387,7 @@ function patchToolbar(host, state) {
   // Avoid clobbering an open menu mid-interaction (SS-46).
   if (!(categoryRoot?.classList.contains('is-open'))) {
     patchToolbarSelect(categoryRoot, {
-      options: [{ value: '', label: uk.filterCategoryAll }]
+      options: [{ value: '', label: L().filterCategoryAll }]
         .concat(cats.map((c) => ({ value: c, label: c }))),
       value: curCat,
       hidden: state.mode === 'all',
@@ -383,6 +404,11 @@ function patchToolbar(host, state) {
     noMan.closest('.noman-filter').hidden = state.mode === 'all';
   }
 
+  const langSelect = host.querySelector('.lang-select');
+  if (langSelect && state.locale) {
+    langSelect.value = state.locale === 'en' ? 'en' : 'uk';
+  }
+
   const letterVal = normalizeLetterValue(state.letter);
   const letterRoot = host.querySelector('.letter-select');
   if (!(letterRoot?.classList.contains('is-open'))) {
@@ -395,7 +421,7 @@ function patchToolbar(host, state) {
   const updateBtn = host.querySelector('[data-action="update"]');
   if (updateBtn) {
     updateBtn.disabled = !!state.busy;
-    updateBtn.textContent = state.busy ? uk.updating : uk.updateIndex;
+    updateBtn.textContent = state.busy ? L().updating : L().updateIndex;
   }
 
   const cancelBtn = host.querySelector('[data-action="cancel"]');
@@ -413,7 +439,7 @@ function patchToolbar(host, state) {
   if (bar) bar.style.width = `${pct}%`;
 
   const status = host.querySelector('.status-text');
-  if (status) status.textContent = state.status || uk.statusIdle;
+  if (status) status.textContent = state.status || L().statusIdle;
 }
 
 function esc(value) {

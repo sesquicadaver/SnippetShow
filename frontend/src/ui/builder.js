@@ -1,4 +1,4 @@
-import uk from '../i18n/uk.js';
+import { L } from '../i18n/index.js';
 
 /**
  * Coalesce highlight work onto one animation frame (SS-30).
@@ -45,14 +45,14 @@ export function renderBuilder(host, state) {
 
   const toggle = host.querySelector('[data-action="toggle-builder"]');
   if (toggle) {
-    toggle.title = open ? uk.builderCollapse : uk.builderExpand;
-    toggle.textContent = open ? uk.builderCollapse : uk.builderExpand;
+    toggle.title = open ? L().builderCollapse : L().builderExpand;
+    toggle.textContent = open ? L().builderCollapse : L().builderExpand;
   }
 
   const countEl = host.querySelector('.builder-sub');
   if (countEl) {
     const n = draft.count || (draft.lines || []).length || 0;
-    countEl.textContent = fmt(uk.builderDraftCount, { n });
+    countEl.textContent = fmt(L().builderDraftCount, { n });
   }
 
   const bodyEl = host.querySelector('.builder-body');
@@ -88,7 +88,7 @@ function mountBuilderShell(host) {
     <section class="builder-panel is-open">
       <header class="builder-header">
         <div>
-          <h2>${esc(uk.builderTitle)}</h2>
+          <h2>${esc(L().builderTitle)}</h2>
           <p class="builder-sub"></p>
         </div>
         <button type="button" class="btn btn-tiny" data-action="toggle-builder"></button>
@@ -101,26 +101,26 @@ function mountBuilderShell(host) {
 function openBuilderBodyHTML() {
   return `
     <div class="builder-lines">
-      <h3>${esc(uk.builderLines)}</h3>
+      <h3>${esc(L().builderLines)}</h3>
       <div class="builder-lines-content"></div>
     </div>
     <div class="builder-editor-wrap">
-      <h3>${esc(uk.builderEditor)}</h3>
-      <p class="muted builder-editor-hint">${esc(uk.builderEditorHint || uk.builderHint)}</p>
+      <h3>${esc(L().builderEditor)}</h3>
+      <p class="muted builder-editor-hint">${esc(L().builderEditorHint || L().builderHint)}</p>
       <div class="bash-editor">
         <pre class="bash-highlight" aria-hidden="true"></pre>
         <textarea class="bash-input" spellcheck="false" autocomplete="off"></textarea>
       </div>
     </div>
     <div class="builder-actions">
-      <button type="button" class="btn" data-action="script-copy">${esc(uk.builderCopy)}</button>
-      <button type="button" class="btn" data-action="script-run">${esc(uk.builderRun)}</button>
-      <button type="button" class="btn" data-action="script-export">${esc(uk.builderExport)}</button>
-      <button type="button" class="btn btn-primary" data-action="script-save">${esc(uk.builderSave)}</button>
-      <button type="button" class="btn" data-action="script-clear">${esc(uk.builderClear)}</button>
+      <button type="button" class="btn" data-action="script-copy">${esc(L().builderCopy)}</button>
+      <button type="button" class="btn" data-action="script-run">${esc(L().builderRun)}</button>
+      <button type="button" class="btn" data-action="script-export">${esc(L().builderExport)}</button>
+      <button type="button" class="btn btn-primary" data-action="script-save">${esc(L().builderSave)}</button>
+      <button type="button" class="btn" data-action="script-clear">${esc(L().builderClear)}</button>
     </div>
     <div class="builder-saved">
-      <h3>${esc(uk.builderSaved)}</h3>
+      <h3>${esc(L().builderSaved)}</h3>
       <div class="builder-saved-content"></div>
     </div>
   `;
@@ -194,16 +194,16 @@ function patchBuilderBody(host, state, body) {
   const linesContent = host.querySelector('.builder-lines-content');
   if (linesContent) {
     linesContent.innerHTML = lines.length === 0
-      ? `<p class="muted">${esc(uk.builderEmpty)}</p>`
+      ? `<p class="muted">${esc(L().builderEmpty)}</p>`
       : `
         <ul class="builder-line-list">
           ${lines.map((line, i) => `
             <li class="builder-line" draggable="true" data-index="${i}">
               <code>${esc(line)}</code>
               <div class="builder-line-actions">
-                <button type="button" class="btn btn-tiny" data-action="line-up" data-index="${i}" ${i === 0 ? 'disabled' : ''}>${esc(uk.builderUp)}</button>
-                <button type="button" class="btn btn-tiny" data-action="line-down" data-index="${i}" ${i >= lines.length - 1 ? 'disabled' : ''}>${esc(uk.builderDown)}</button>
-                <button type="button" class="btn btn-tiny btn-danger" data-action="line-remove" data-index="${i}">${esc(uk.builderRemove)}</button>
+                <button type="button" class="btn btn-tiny" data-action="line-up" data-index="${i}" ${i === 0 ? 'disabled' : ''}>${esc(L().builderUp)}</button>
+                <button type="button" class="btn btn-tiny" data-action="line-down" data-index="${i}" ${i >= lines.length - 1 ? 'disabled' : ''}>${esc(L().builderDown)}</button>
+                <button type="button" class="btn btn-tiny btn-danger" data-action="line-remove" data-index="${i}">${esc(L().builderRemove)}</button>
               </div>
             </li>
           `).join('')}
@@ -237,13 +237,13 @@ function patchBuilderBody(host, state, body) {
   const savedContent = host.querySelector('.builder-saved-content');
   if (savedContent) {
     savedContent.innerHTML = scripts.length === 0
-      ? `<p class="muted">${esc(uk.builderSavedEmpty)}</p>`
+      ? `<p class="muted">${esc(L().builderSavedEmpty)}</p>`
       : `
         <ul class="saved-list">
           ${scripts.map((s) => `
             <li>
               <button type="button" class="btn btn-link" data-action="script-load" data-id="${s.id}">${esc(s.name)}</button>
-              <button type="button" class="btn btn-tiny btn-danger" data-action="script-delete" data-id="${s.id}">${esc(uk.builderDeleteSaved)}</button>
+              <button type="button" class="btn btn-tiny btn-danger" data-action="script-delete" data-id="${s.id}">${esc(L().builderDeleteSaved)}</button>
             </li>
           `).join('')}
         </ul>

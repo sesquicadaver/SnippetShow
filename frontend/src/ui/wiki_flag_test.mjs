@@ -3,7 +3,8 @@
  * Run: node --test frontend/src/ui/wiki_flag_test.mjs
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { before, describe, it } from 'node:test';
+import { initLocale, setLocale } from '../i18n/index.js';
 import {
   bareCommandLine,
   commandFromFlag,
@@ -13,6 +14,11 @@ import {
   renderManTableBody,
   shellSafeProgram,
 } from './wiki.js';
+
+before(() => {
+  initLocale({ saved: 'uk', system: null, languages: [] });
+  setLocale('uk');
+});
 
 describe('shellSafeProgram (SS-25)', () => {
   it('maps [ and test to /usr/bin binaries', () => {

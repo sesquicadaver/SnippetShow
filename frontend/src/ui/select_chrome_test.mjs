@@ -56,7 +56,11 @@ describe('toolbar select chrome (SS-45 / SS-46)', () => {
     assert.equal(css.includes('category-select option'), false);
     assert.match(toolbarSrc, /toolbarSelectMarkup\('category-select'/);
     assert.match(toolbarSrc, /toolbarSelectMarkup\('letter-select'/);
-    assert.equal(/<select\s+class=/.test(toolbarSrc), false);
+    // SS-45: Section/letter stay custom toolbar-select (not native).
+    assert.equal(/<select[^>]*category-select/.test(toolbarSrc), false);
+    assert.equal(/<select[^>]*letter-select/.test(toolbarSrc), false);
+    // SS-67: language switcher is a compact native <select>.
+    assert.match(toolbarSrc, /class="lang-select"/);
   });
 
   it('keeps .toolbar overflow visible so absolute menus are not clipped (SS-46)', () => {

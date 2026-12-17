@@ -82,6 +82,7 @@
 | SS-47 | Letter/Section menu click-through → programs list | **done** — `.toolbar` z-index above `.app-body`; option pointerdown + eatNextClick |
 | SS-52 | Section filter лише «Усі секції» на warm DB | **done** — bootstrap `queueEnrich` коли categories порожні (не лише `added > 0`) |
 | SS-53 | Docs refresh: зняти `TOR_base.md`, переписати README, гігієна гілок | **done** — канон: DECISIONS / LIVING_SPEC / ROADMAP / TODO / NFR |
+| SS-67 | Двомовні docs + UI uk/en | **done** — `i18n` FE+Go; switcher; README.md / README.en.md; D3 оновлено |
 
 ## Відомі обмеження Core / Wiki / Builder
 
@@ -97,6 +98,7 @@
 | UI-02 | Copy залежить від Wails clipboard або наявності wl-copy/xclip/xsel | toast з помилкою якщо жоден шлях недоступний |
 | UI-03 | Run потребує встановленого терміналу з D7 | діалог/toast при ErrNotFound |
 | UI-04 | Bash highlight у Builder — мінімальний (shebang/comments/strings/keywords) | без важкої editor-lib (NFR RAM) |
+| UI-06 | Man/whatis/PM Section і описи пакетів лишаються мовою ОС (не наш переклад) | by design SS-67 |
 | DIST-01 | openSUSE — best-effort через rpm/dnf-подібні шляхи; не цільовий smoke | задокументовано в dist-notes |
 | NFR-01 | Idle RSS webview часто > 80 МБ на сучасних webkit2gtk | **D9 accepted-deviation v0.1** — не блокує реліз-тег; idle ≈216 МіБ на Ubuntu smoke 2026-11-14; `docs/NFR_NOTES.md`; POST-06 wontfix-for-v0.1 |
 

@@ -1,4 +1,4 @@
-import uk from '../i18n/uk.js';
+import { L, t } from '../i18n/index.js';
 
 /**
  * Center Wiki panel: man table, snippets CRUD, Copy/Run/+Script actions.
@@ -10,7 +10,7 @@ export function renderWiki(host, state) {
   if (!detail && !state.loading) {
     host.innerHTML = `
       <section class="wiki-panel">
-        <div class="wiki-empty">${esc(uk.wikiEmpty)}</div>
+        <div class="wiki-empty">${esc(L().wikiEmpty)}</div>
       </section>
     `;
     return;
@@ -19,7 +19,7 @@ export function renderWiki(host, state) {
   if (state.loading || !detail) {
     host.innerHTML = `
       <section class="wiki-panel">
-        <div class="wiki-empty">${esc(uk.wikiLoading)}</div>
+        <div class="wiki-empty">${esc(L().wikiLoading)}</div>
       </section>
     `;
     return;
@@ -35,9 +35,9 @@ export function renderWiki(host, state) {
         </header>
         ${renderDescriptionLead(p, { includeCategory: true })}
         <div class="install-block">
-          <p>${esc(uk.needsFavoriteHint)}</p>
+          <p>${esc(L().needsFavoriteHint)}</p>
           <div class="row-actions">
-            <button type="button" class="btn btn-primary" data-action="favorite-add">${esc(uk.favoriteAdd)}</button>
+            <button type="button" class="btn btn-primary" data-action="favorite-add">${esc(L().favoriteAdd)}</button>
           </div>
         </div>
         ${state.toast ? `<div class="toast" role="status">${esc(state.toast)}</div>` : ''}
@@ -50,7 +50,7 @@ export function renderWiki(host, state) {
   }
   // SS-29: repo packages (and uninstalled stubs) use the install panel, not man flags.
   if (!p.isInstalled || p.kind === 'package') {
-    const title = p.kind === 'package' ? (uk.packageTitle || uk.installTitle) : uk.installTitle;
+    const title = p.kind === 'package' ? (L().packageTitle || L().installTitle) : L().installTitle;
     host.innerHTML = `
       <section class="wiki-panel">
         <header class="wiki-header">
@@ -58,17 +58,17 @@ export function renderWiki(host, state) {
           <p class="wiki-sub">${esc(title)}</p>
         </header>
         <div class="install-block">
-          <h3>${esc(uk.installSummary)}</h3>
+          <h3>${esc(L().installSummary)}</h3>
           <p>${esc(p.summary || '—')}</p>
           ${p.isInstalled ? `
-          <p class="muted">${esc(uk.packageInstalledHint || uk.statusInstalled)}</p>
+          <p class="muted">${esc(L().packageInstalledHint || L().statusInstalled)}</p>
           ` : `
-          <h3>${esc(uk.installCommand)}</h3>
+          <h3>${esc(L().installCommand)}</h3>
           <pre class="install-cmd">${esc(detail.installCommand || '—')}</pre>
           <div class="row-actions">
             ${actionButtons(detail.installCommand || '', 'install')}
           </div>
-          <p class="muted">${esc(detail.cacheHint || uk.installHint)}</p>
+          <p class="muted">${esc(detail.cacheHint || L().installHint)}</p>
           `}
         </div>
         ${renderSnippetsBlock(detail, state)}
@@ -100,22 +100,22 @@ export function renderWiki(host, state) {
           <h2>${esc(p.name)}</h2>
         </div>
         <div class="wiki-tools">
-          <input type="search" class="flag-filter" placeholder="${esc(uk.wikiFilterPlaceholder)}"
+          <input type="search" class="flag-filter" placeholder="${esc(L().wikiFilterPlaceholder)}"
             value="${esc(state.flagFilter || '')}" autocomplete="off"/>
-          <button type="button" class="btn" data-action="raw">${esc(uk.rawMan)}</button>
+          <button type="button" class="btn" data-action="raw">${esc(L().rawMan)}</button>
         </div>
       </header>
       ${renderDescriptionLead(p, { includeVersion: true, includeCategory: true })}
-      ${detail.parseWarning ? `<p class="form-error" role="status">${esc(fmt(uk.statusParseWarning, { msg: detail.parseWarning }))}</p>` : ''}
-      <h3 class="wiki-section-title">${esc(uk.wikiTitle)}</h3>
+      ${detail.parseWarning ? `<p class="form-error" role="status">${esc(fmt(L().statusParseWarning, { msg: detail.parseWarning }))}</p>` : ''}
+      <h3 class="wiki-section-title">${esc(L().wikiTitle)}</h3>
       <div class="man-table-wrap">
         <table class="man-table">
           <thead>
             <tr>
-              <th class="col-check">${esc(uk.colCheck)}</th>
-              <th>${esc(uk.colFlag)}</th>
-              <th>${esc(uk.colDesc)}</th>
-              <th>${esc(uk.colActions)}</th>
+              <th class="col-check">${esc(L().colCheck)}</th>
+              <th>${esc(L().colFlag)}</th>
+              <th>${esc(L().colDesc)}</th>
+              <th>${esc(L().colActions)}</th>
             </tr>
           </thead>
           <tbody>
@@ -158,9 +158,9 @@ export function renderManTableBody(program, cmds, draftSet, opts = {}) {
   const checkedBare = draftSet.has(bare) ? 'checked' : '';
   const bareRow = `
               <tr class="man-bare-row" data-bare="1">
-                <td class="col-check"><input type="checkbox" data-action="check-script" data-cmd="${esc(bare)}" ${checkedBare} title="${esc(uk.actionScript)}"/></td>
+                <td class="col-check"><input type="checkbox" data-action="check-script" data-cmd="${esc(bare)}" ${checkedBare} title="${esc(L().actionScript)}"/></td>
                 <td class="flag"><code>${esc(bare)}</code></td>
-                <td>${esc(uk.wikiBareCommand || 'Базова команда')}</td>
+                <td>${esc(L().wikiBareCommand || 'Базова команда')}</td>
                 <td class="actions">${actionButtons(bare, 'man-bare')}</td>
               </tr>`;
 
@@ -171,7 +171,7 @@ export function renderManTableBody(program, cmds, draftSet, opts = {}) {
     const key = c.id != null ? `man-${c.id}` : `man-brace-${idx}-${c.flag}`;
     return `
               <tr>
-                <td class="col-check"><input type="checkbox" data-action="check-script" data-cmd="${esc(line)}" ${checked} title="${esc(uk.actionScript)}"/></td>
+                <td class="col-check"><input type="checkbox" data-action="check-script" data-cmd="${esc(line)}" ${checked} title="${esc(L().actionScript)}"/></td>
                 <td class="flag"><code>${esc(c.flag)}</code></td>
                 <td>${esc(c.description)}</td>
                 <td class="actions">${actionButtons(line, key)}</td>
@@ -180,9 +180,9 @@ export function renderManTableBody(program, cmds, draftSet, opts = {}) {
 
   let hint = '';
   if (opts.sourceEmpty && !opts.filterActive) {
-    hint = `<tr><td colspan="4" class="muted">${esc(uk.wikiNoFlags)}</td></tr>`;
+    hint = `<tr><td colspan="4" class="muted">${esc(L().wikiNoFlags)}</td></tr>`;
   } else if (opts.filterActive && flagRows.length === 0) {
-    hint = `<tr><td colspan="4" class="muted">${esc(uk.wikiFilterEmpty || uk.wikiNoFlags)}</td></tr>`;
+    hint = `<tr><td colspan="4" class="muted">${esc(L().wikiFilterEmpty || L().wikiNoFlags)}</td></tr>`;
   }
 
   return `${bareRow}${flagHtml}${hint}`;
@@ -201,13 +201,13 @@ export function renderDescriptionLead(p, opts = {}) {
   if (opts.includeCategory && p?.category) meta.push(String(p.category));
   const text = summary
     ? `<p class="wiki-desc-text">${esc(summary)}</p>`
-    : `<p class="wiki-desc-text is-pending">${esc(uk.wikiDescPending || '')}</p>`;
+    : `<p class="wiki-desc-text is-pending">${esc(L().wikiDescPending || '')}</p>`;
   const metaHtml = meta.length
     ? `<p class="wiki-desc-meta">${esc(meta.join(' · '))}</p>`
     : '';
   return `
     <div class="wiki-desc">
-      <p class="wiki-desc-label">${esc(uk.wikiDescription || uk.installSummary)}</p>
+      <p class="wiki-desc-label">${esc(L().wikiDescription || L().installSummary)}</p>
       ${text}
       ${metaHtml}
     </div>
@@ -220,23 +220,23 @@ function renderSnippetsBlock(detail, state) {
   return `
     <aside class="snippets-panel">
       <header class="snippets-header">
-        <h3>${esc(uk.snippetsTitle)}</h3>
-        <button type="button" class="btn btn-primary" data-action="snippet-add">${esc(uk.snippetAdd)}</button>
+        <h3>${esc(L().snippetsTitle)}</h3>
+        <button type="button" class="btn btn-primary" data-action="snippet-add">${esc(L().snippetAdd)}</button>
       </header>
       ${form.open ? renderSnippetForm(form) : ''}
       <div class="man-table-wrap snippets-table-wrap">
         <table class="man-table snippets-table">
           <thead>
             <tr>
-              <th>${esc(uk.snippetColTitle)}</th>
-              <th>${esc(uk.snippetColCommand)}</th>
-              <th>${esc(uk.snippetColTags)}</th>
-              <th>${esc(uk.colActions)}</th>
+              <th>${esc(L().snippetColTitle)}</th>
+              <th>${esc(L().snippetColCommand)}</th>
+              <th>${esc(L().snippetColTags)}</th>
+              <th>${esc(L().colActions)}</th>
             </tr>
           </thead>
           <tbody>
             ${snippets.length === 0 ? `
-              <tr><td colspan="4" class="muted">${esc(uk.snippetsEmpty)}</td></tr>
+              <tr><td colspan="4" class="muted">${esc(L().snippetsEmpty)}</td></tr>
             ` : snippets.map((s) => `
               <tr>
                 <td>${esc(s.title)}</td>
@@ -244,8 +244,8 @@ function renderSnippetsBlock(detail, state) {
                 <td class="muted">${esc(s.tags || '—')}</td>
                 <td class="actions">
                   ${actionButtons(s.command, `sn-${s.id}`)}
-                  <button type="button" class="btn btn-tiny" data-action="snippet-edit" data-id="${s.id}">${esc(uk.snippetEdit)}</button>
-                  <button type="button" class="btn btn-tiny btn-danger" data-action="snippet-delete" data-id="${s.id}">${esc(uk.snippetDelete)}</button>
+                  <button type="button" class="btn btn-tiny" data-action="snippet-edit" data-id="${s.id}">${esc(L().snippetEdit)}</button>
+                  <button type="button" class="btn btn-tiny btn-danger" data-action="snippet-delete" data-id="${s.id}">${esc(L().snippetDelete)}</button>
                 </td>
               </tr>
             `).join('')}
@@ -260,20 +260,20 @@ function renderSnippetForm(form) {
   const isEdit = !!form.id;
   return `
     <form class="snippet-form" data-action="snippet-save">
-      <h4>${esc(isEdit ? uk.snippetEditTitle : uk.snippetAddTitle)}</h4>
-      <label>${esc(uk.snippetFieldTitle)}
+      <h4>${esc(isEdit ? L().snippetEditTitle : L().snippetAddTitle)}</h4>
+      <label>${esc(L().snippetFieldTitle)}
         <input name="title" required value="${esc(form.title || '')}" autocomplete="off"/>
       </label>
-      <label>${esc(uk.snippetFieldCommand)}
+      <label>${esc(L().snippetFieldCommand)}
         <input name="command" required value="${esc(form.command || '')}" autocomplete="off" class="mono"/>
       </label>
-      <label>${esc(uk.snippetFieldTags)}
+      <label>${esc(L().snippetFieldTags)}
         <input name="tags" value="${esc(form.tags || '')}" autocomplete="off"/>
       </label>
       ${form.error ? `<p class="form-error">${esc(form.error)}</p>` : ''}
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">${esc(uk.snippetSave)}</button>
-        <button type="button" class="btn" data-action="snippet-cancel">${esc(uk.snippetCancel)}</button>
+        <button type="submit" class="btn btn-primary">${esc(L().snippetSave)}</button>
+        <button type="button" class="btn" data-action="snippet-cancel">${esc(L().snippetCancel)}</button>
       </div>
     </form>
   `;
@@ -283,9 +283,9 @@ function actionButtons(command, key) {
   const payload = esc(command || '');
   return `
     <div class="action-group" data-cmd="${payload}">
-      <button type="button" class="btn btn-tiny" data-action="copy" data-key="${esc(key)}" title="${esc(uk.actionCopy)}">${esc(uk.actionCopy)}</button>
-      <button type="button" class="btn btn-tiny" data-action="run" data-key="${esc(key)}" title="${esc(uk.actionRun)}">${esc(uk.actionRun)}</button>
-      <button type="button" class="btn btn-tiny" data-action="script" data-key="${esc(key)}" title="${esc(uk.actionScript)}">${esc(uk.actionScript)}</button>
+      <button type="button" class="btn btn-tiny" data-action="copy" data-key="${esc(key)}" title="${esc(L().actionCopy)}">${esc(L().actionCopy)}</button>
+      <button type="button" class="btn btn-tiny" data-action="run" data-key="${esc(key)}" title="${esc(L().actionRun)}">${esc(L().actionRun)}</button>
+      <button type="button" class="btn btn-tiny" data-action="script" data-key="${esc(key)}" title="${esc(L().actionScript)}">${esc(L().actionScript)}</button>
     </div>
   `;
 }
@@ -335,7 +335,9 @@ export function expandBraceOptions(flag, description) {
     .filter(Boolean)
     .map((alt) => {
       const base = String(description || '').trim();
-      const ann = base ? `${base} (варіант: ${alt})` : `(варіант: ${alt})`;
+      const ann = base
+        ? `${base} ${t('braceVariant', { alt })}`
+        : t('braceVariant', { alt });
       return { flag: `${prefix}${alt}${suffix}`, description: ann };
     });
 }
@@ -358,14 +360,14 @@ export function commandFromFlag(program, flag) {
 
 function renderRawModal(state) {
   return `
-    <div class="raw-modal" role="dialog" aria-modal="true" aria-label="${esc(uk.rawManTitle)}">
+    <div class="raw-modal" role="dialog" aria-modal="true" aria-label="${esc(L().rawManTitle)}">
       <div class="raw-backdrop"></div>
       <div class="raw-sheet">
         <header>
-          <h3>${esc(uk.rawManTitle)}</h3>
-          <button type="button" class="btn" data-action="close-raw">${esc(uk.rawManClose)}</button>
+          <h3>${esc(L().rawManTitle)}</h3>
+          <button type="button" class="btn" data-action="close-raw">${esc(L().rawManClose)}</button>
         </header>
-        <pre class="raw-body">${state.rawLoading ? esc(uk.rawManLoading) : esc(state.rawText || uk.rawManUnavailable)}</pre>
+        <pre class="raw-body">${state.rawLoading ? esc(L().rawManLoading) : esc(state.rawText || L().rawManUnavailable)}</pre>
       </div>
     </div>
   `;
@@ -377,13 +379,13 @@ function renderConfirm(confirm) {
     <div class="confirm-modal" role="dialog" aria-modal="true">
       <div class="confirm-backdrop" data-action="confirm-cancel"></div>
       <div class="confirm-sheet">
-        <h3>${esc(uk.confirmTitle)}</h3>
-        <p>${esc(uk.confirmBody)}</p>
-        <p class="confirm-reasons">${esc(uk.confirmReasons)}: <strong>${esc(reasons)}</strong></p>
+        <h3>${esc(L().confirmTitle)}</h3>
+        <p>${esc(L().confirmBody)}</p>
+        <p class="confirm-reasons">${esc(L().confirmReasons)}: <strong>${esc(reasons)}</strong></p>
         <pre class="confirm-cmd">${esc(confirm.command || '')}</pre>
         <div class="form-actions">
-          <button type="button" class="btn btn-danger" data-action="confirm-run">${esc(uk.confirmRun)}</button>
-          <button type="button" class="btn" data-action="confirm-cancel">${esc(uk.confirmCancel)}</button>
+          <button type="button" class="btn btn-danger" data-action="confirm-run">${esc(L().confirmRun)}</button>
+          <button type="button" class="btn" data-action="confirm-cancel">${esc(L().confirmCancel)}</button>
         </div>
       </div>
     </div>

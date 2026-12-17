@@ -11,6 +11,7 @@ import (
 
 	"snippetshow/internal/backup"
 	"snippetshow/internal/db"
+	"snippetshow/internal/i18n"
 	"snippetshow/internal/safety"
 	"snippetshow/internal/scriptbuilder"
 )
@@ -24,10 +25,10 @@ const scriptTempGrace = 2 * time.Minute
 
 // ScriptDraftDTO is a view of the in-memory builder draft (P3-11 / P4-1).
 type ScriptDraftDTO struct {
-	Lines  []string `json:"lines"`
-	Count  int      `json:"count"`
-	Body   string   `json:"body"`
-	Shebang string  `json:"shebang"`
+	Lines   []string `json:"lines"`
+	Count   int      `json:"count"`
+	Body    string   `json:"body"`
+	Shebang string   `json:"shebang"`
 }
 
 // CustomScriptDTO is a saved custom_scripts row (P4-7).
@@ -57,7 +58,7 @@ type BackupResultDTO struct {
 func (a *API) AddToScript(command string) (ScriptDraftDTO, error) {
 	cmd := strings.TrimSpace(command)
 	if cmd == "" {
-		return ScriptDraftDTO{}, fmt.Errorf("порожня команда")
+		return ScriptDraftDTO{}, fmt.Errorf("%s", i18n.T("cmd.empty"))
 	}
 	a.draft.Add(cmd)
 	return a.ScriptDraft(), nil
@@ -67,7 +68,7 @@ func (a *API) AddToScript(command string) (ScriptDraftDTO, error) {
 func (a *API) RemoveFromScript(command string) (ScriptDraftDTO, error) {
 	cmd := strings.TrimSpace(command)
 	if cmd == "" {
-		return ScriptDraftDTO{}, fmt.Errorf("порожня команда")
+		return ScriptDraftDTO{}, fmt.Errorf("%s", i18n.T("cmd.empty"))
 	}
 	_ = a.draft.RemoveCommand(cmd)
 	return a.ScriptDraft(), nil
@@ -131,7 +132,7 @@ func (a *API) GenerateScript() string {
 func (a *API) ExportScriptFile(path, body string) error {
 	path = strings.TrimSpace(path)
 	if path == "" {
-		return fmt.Errorf("шлях файлу порожній")
+		return fmt.Errorf("%s", i18n.T("path.empty"))
 	}
 	if strings.TrimSpace(body) == "" {
 		body = a.draft.Generate()
@@ -242,7 +243,7 @@ func (a *API) SaveCustomScript(id int64, in CustomScriptInput) (*CustomScriptDTO
 	}
 	body = scriptbuilder.EnsureShebang(body)
 	if name == "" || body == "" {
-		return nil, fmt.Errorf("назва і тіло скрипту обовʼязкові")
+		return nil, fmt.Errorf("%s", i18n.T("script.name_body"))
 	}
 	var (
 		cs  *db.CustomScript
@@ -255,7 +256,7 @@ func (a *API) SaveCustomScript(id int64, in CustomScriptInput) (*CustomScriptDTO
 	}
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, fmt.Errorf("скрипт #%d не знайдено", id)
+			return nil, fmt.Errorf("%s", i18n.T("script.not_found", id))
 		}
 		return nil, err
 	}
@@ -271,7 +272,7 @@ func (a *API) LoadCustomScript(id int64) (ScriptDraftDTO, error) {
 	cs, err := a.store.GetCustomScript(id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return ScriptDraftDTO{}, fmt.Errorf("скрипт #%d не знайдено", id)
+			return ScriptDraftDTO{}, fmt.Errorf("%s", i18n.T("script.not_found", id))
 		}
 		return ScriptDraftDTO{}, err
 	}
@@ -286,7 +287,7 @@ func (a *API) DeleteCustomScript(id int64) error {
 	}
 	if err := a.store.DeleteCustomScript(id); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return fmt.Errorf("скрипт #%d не знайдено", id)
+			return fmt.Errorf("%s", i18n.T("script.not_found", id))
 		}
 		return err
 	}
@@ -300,7 +301,7 @@ func (a *API) ExportBackup(path string) error {
 	}
 	path = strings.TrimSpace(path)
 	if path == "" {
-		return fmt.Errorf("шлях файлу порожній")
+		return fmt.Errorf("%s", i18n.T("path.empty"))
 	}
 	return backup.Export(a.store, path)
 }
@@ -312,7 +313,7 @@ func (a *API) ImportBackup(path string) (BackupResultDTO, error) {
 	}
 	path = strings.TrimSpace(path)
 	if path == "" {
-		return BackupResultDTO{}, fmt.Errorf("шлях файлу порожній")
+		return BackupResultDTO{}, fmt.Errorf("%s", i18n.T("path.empty"))
 	}
 	res, err := backup.Import(a.store, path)
 	if err != nil {

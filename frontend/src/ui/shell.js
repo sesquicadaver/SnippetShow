@@ -1,9 +1,16 @@
-import uk from '../i18n/uk.js';
 import { AppAPI, hasWails, onIndexProgress } from './api.js';
-import { renderToolbar } from './toolbar.js';
+import { renderToolbar, resetToolbarMount } from './toolbar.js';
 import { renderNavigator } from './navigator.js';
 import { renderWiki } from './wiki.js';
 import { renderBuilder } from './builder.js';
+import {
+  L,
+  getLocale,
+  setLocale,
+  onLocaleChange,
+  isCancelledMessage,
+  isBusyMessage,
+} from '../i18n/index.js';
 
 /** SS-30: debounce FTS while typing; keep above one frame of keystroke burst. */
 export const SEARCH_DEBOUNCE_MS = 280;
@@ -44,13 +51,14 @@ export function shouldQueueBootstrapEnrich(added, categories, programCount = 0) 
  * @param {string} status
  */
 export function renderShell(root, info, status) {
+  const dict = L();
   root.innerHTML = `
     <div class="app-frame">
       <header class="app-toolbar" id="toolbar"></header>
       <div class="app-body">
-        <aside class="app-nav" id="navigator" aria-label="Список програм"></aside>
-        <main class="app-wiki" id="wiki" aria-label="Wiki"></main>
-        <aside class="app-builder" id="builder" aria-label="${esc(uk.builderTitle)}"></aside>
+        <aside class="app-nav" id="navigator" aria-label="${esc(dict.ariaNav)}"></aside>
+        <main class="app-wiki" id="wiki" aria-label="${esc(dict.ariaWiki)}"></main>
+        <aside class="app-builder" id="builder" aria-label="${esc(dict.ariaBuilder)}"></aside>
       </div>
     </div>
   `;
@@ -85,7 +93,7 @@ class WikiApp {
     this.listLoading = false;
     this.detailLoading = false;
     this.busy = false;
-    this.status = statusHint || uk.statusIdle;
+    this.status = statusHint || L().statusIdle;
     this.progress = null;
     this.flagFilter = '';
     this.rawOpen = false;
@@ -115,21 +123,60 @@ class WikiApp {
       if (p?.message) this.status = p.message;
       this.paintToolbar();
     });
+    this._unsubLocale = onLocaleChange((locale) => this.applyLocale(locale));
     this.paintAll();
     this.refreshDraft();
     this.refreshSavedScripts();
     this.bootstrap();
   }
 
+  /**
+   * Remount chrome after locale switch so no mixed-language labels remain (SS-67).
+   * @param {string} locale
+   */
+  async applyLocale(locale) {
+    resetToolbarMount(this.toolbarEl);
+    if (this.navEl) {
+      delete this.navEl.dataset.ready;
+      this.navEl.innerHTML = '';
+    }
+    if (this.builderEl) {
+      delete this.builderEl.dataset.ready;
+      this.builderEl._builderOpenMounted = false;
+      this.builderEl.innerHTML = '';
+    }
+    const dict = L();
+    this.navEl?.setAttribute('aria-label', dict.ariaNav);
+    this.wikiEl?.setAttribute('aria-label', dict.ariaWiki);
+    this.builderEl?.setAttribute('aria-label', dict.ariaBuilder);
+    if (this.status === 'Wails API недоступний (перегляд без бекенду)'
+      || this.status === dict.wailsUnavailable
+      || /Wails API/i.test(this.status || '')) {
+      this.status = dict.wailsUnavailable;
+    } else if (!this.busy && !this.progress) {
+      this.status = dict.statusIdle;
+    }
+    if (hasWails()) {
+      try {
+        await AppAPI.SetUILocale(locale || getLocale());
+        const phase = await AppAPI.PhaseStatus();
+        if (phase) this.status = phase;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    this.paintAll();
+  }
+
   async bootstrap() {
     if (!hasWails()) {
-      this.status = 'Wails API недоступний (перегляд без бекенду)';
+      this.status = L().wailsUnavailable;
       this.paintToolbar();
       return;
     }
     // Soft paint: never set toolbar busy during EnsureIndexed (SS-36b / SS-40).
     this.listLoading = shouldShowListLoading(this.programs?.length || 0);
-    this.status = uk.statusLoadingList;
+    this.status = L().statusLoadingList;
     this.paintToolbar();
     this.paintNavigator();
     let added = 0;
@@ -138,7 +185,7 @@ class WikiApp {
       added = res?.added || 0;
     } catch (err) {
       console.error(err);
-      this.status = `${uk.statusError}: ${err?.message || err}`;
+      this.status = `${L().statusError}: ${err?.message || err}`;
     }
     // Names are in DB — paint list before Section enrich (SS-40).
     await this.reloadList({ keepVisible: added > 0 });
@@ -166,6 +213,7 @@ class WikiApp {
       busy: this.busy,
       status: this.status,
       progress: this.progress,
+      locale: getLocale(),
       onMode: (mode) => {
         this.mode = mode;
         this.reloadList();
@@ -188,6 +236,9 @@ class WikiApp {
       onNoMan: (on) => {
         this.noMan = !!on;
         this.reloadList();
+      },
+      onLocale: (locale) => {
+        setLocale(locale);
       },
       onUpdate: () => this.runUpdate(),
       onCancel: () => this.cancelIndex(),
@@ -314,7 +365,7 @@ class WikiApp {
     if (!name || !hasWails()) return;
     try {
       await AppAPI.SetFavorite(name, !!on);
-      this.status = on ? uk.favoriteAdd : uk.favoriteRemove;
+      this.status = on ? L().favoriteAdd : L().favoriteRemove;
       await this.reloadList();
       if (this.selected === name) {
         await this.selectProgram(name);
@@ -323,7 +374,7 @@ class WikiApp {
       }
       this.paintToolbar();
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -340,12 +391,12 @@ class WikiApp {
       const rows = await AppAPI.ListPrograms(this.listQuery());
       if (req !== this._reqList) return;
       this.programs = Array.isArray(rows) ? rows : [];
-      this.status = fmt(uk.countPrograms, { n: this.programs.length });
+      this.status = fmt(L().countPrograms, { n: this.programs.length });
     } catch (err) {
       console.error(err);
       if (req !== this._reqList) return;
       this.programs = [];
-      this.status = `${uk.statusError}: ${err?.message || err}`;
+      this.status = `${L().statusError}: ${err?.message || err}`;
     }
     this.listLoading = false;
     this.paintToolbar();
@@ -360,15 +411,15 @@ class WikiApp {
     if (!hasWails() || this._enrichRunning || this.busy) return;
     this._enrichRunning = true;
     const run = async () => {
-      this.status = uk.statusEnriching || 'Збагачення метаданих…';
+      this.status = L().statusEnriching || 'Збагачення метаданих…';
       this.paintToolbar();
       try {
         await AppAPI.EnrichMetadata();
       } catch (err) {
         console.error(err);
         const msg = err?.message || String(err);
-        if (!/вже виконується|скасов/i.test(msg)) {
-          this.status = `${uk.statusError}: ${msg}`;
+        if (!isBusyMessage(msg) && !isCancelledMessage(msg)) {
+          this.status = `${L().statusError}: ${msg}`;
           this.paintToolbar();
         }
       }
@@ -401,7 +452,7 @@ class WikiApp {
         if (req !== this._reqDetail) return;
         this.detail = quick;
         this.detailLoading = false;
-        this.status = uk.statusParsing;
+        this.status = L().statusParsing;
         this.paintToolbar();
         this.paintWiki();
         const detail = await AppAPI.GetProgram(name, true);
@@ -417,7 +468,7 @@ class WikiApp {
       if (req !== this._reqDetail) return;
       this.detail = null;
       this.detailLoading = false;
-      this.status = `${uk.statusError}: ${err?.message || err}`;
+      this.status = `${L().statusError}: ${err?.message || err}`;
       this.paintToolbar();
       this.paintWiki();
     }
@@ -436,14 +487,14 @@ class WikiApp {
       if (row) row.manParsed = true;
     }
     if (detail?.parseWarning) {
-      const warn = fmt(uk.statusParseWarning, { msg: detail.parseWarning });
+      const warn = fmt(L().statusParseWarning, { msg: detail.parseWarning });
       this.status = warn;
       this.paintToolbar();
       this.paintWiki();
       this.showToast(warn);
       return;
     }
-    this.status = fmt(uk.selected, { name });
+    this.status = fmt(L().selected, { name });
     this.paintToolbar();
     this.paintWiki();
   }
@@ -456,7 +507,7 @@ class WikiApp {
     try {
       this.rawText = await AppAPI.GetRawMan(this.selected);
     } catch (err) {
-      this.rawText = err?.message || uk.rawManUnavailable;
+      this.rawText = err?.message || L().rawManUnavailable;
     }
     this.rawLoading = false;
     this.paintWiki();
@@ -476,9 +527,9 @@ class WikiApp {
     if (!cmd || !hasWails()) return;
     try {
       await AppAPI.CopyText(cmd);
-      this.showToast(uk.toastCopied);
+      this.showToast(L().toastCopied);
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -492,12 +543,12 @@ class WikiApp {
         return;
       }
       if (res?.started) {
-        this.showToast(uk.toastRunStarted);
-        this.status = uk.toastRunStarted;
+        this.showToast(L().toastRunStarted);
+        this.status = L().toastRunStarted;
         this.paintToolbar();
       }
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -526,11 +577,11 @@ class WikiApp {
         return;
       }
       if (res?.started) {
-        this.showToast(uk.toastRunStarted);
+        this.showToast(L().toastRunStarted);
         this.paintBuilder();
       }
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
       this.paintBuilder();
     }
   }
@@ -544,9 +595,9 @@ class WikiApp {
       const draft = await AppAPI.AddToScript(cmd);
       this.applyDraft(draft);
       this.paintWiki();
-      this.showToast(fmt(uk.toastScriptAdded, { n: this.draft.count }));
+      this.showToast(fmt(L().toastScriptAdded, { n: this.draft.count }));
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -559,9 +610,9 @@ class WikiApp {
       const draft = await AppAPI.RemoveFromScript(cmd);
       this.applyDraft(draft);
       this.paintWiki();
-      this.showToast(fmt(uk.toastScriptRemoved, { n: this.draft.count }));
+      this.showToast(fmt(L().toastScriptRemoved, { n: this.draft.count }));
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -598,7 +649,7 @@ class WikiApp {
       const draft = await AppAPI.SetScriptBody(body);
       this.applyDraft(draft);
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -608,7 +659,7 @@ class WikiApp {
       const draft = await AppAPI.MoveScriptLine(index, dir);
       this.applyDraft(draft);
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -618,7 +669,7 @@ class WikiApp {
       const draft = await AppAPI.RemoveScriptLine(index);
       this.applyDraft(draft);
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -648,19 +699,19 @@ class WikiApp {
     try {
       await AppAPI.SetScriptBody(command);
       const path = await AppAPI.ExportScriptDialog(command);
-      if (path) this.showToast(fmt(uk.toastScriptExported, { path }));
+      if (path) this.showToast(fmt(L().toastScriptExported, { path }));
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
   async saveScript(body) {
     if (!hasWails()) return;
-    const name = window.prompt(uk.builderSavePrompt, uk.builderSaveDefault);
+    const name = window.prompt(L().builderSavePrompt, L().builderSaveDefault);
     if (name == null) return;
     const trimmed = name.trim();
     if (!trimmed) {
-      this.showToast(uk.builderSaveValidation);
+      this.showToast(L().builderSaveValidation);
       return;
     }
     let command = body;
@@ -674,9 +725,9 @@ class WikiApp {
       });
       this.savedScriptId = cs?.id || 0;
       await this.refreshSavedScripts();
-      this.showToast(uk.toastScriptSaved);
+      this.showToast(L().toastScriptSaved);
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -686,22 +737,22 @@ class WikiApp {
       const draft = await AppAPI.LoadCustomScript(id);
       this.savedScriptId = id;
       this.applyDraft(draft);
-      this.showToast(uk.toastScriptLoaded);
+      this.showToast(L().toastScriptLoaded);
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
   async deleteSavedScript(id) {
     if (!hasWails()) return;
-    if (!window.confirm(uk.builderDeleteConfirm)) return;
+    if (!window.confirm(L().builderDeleteConfirm)) return;
     try {
       await AppAPI.DeleteCustomScript(id);
       if (this.savedScriptId === id) this.savedScriptId = 0;
       await this.refreshSavedScripts();
-      this.showToast(uk.toastScriptDeleted);
+      this.showToast(L().toastScriptDeleted);
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -709,9 +760,9 @@ class WikiApp {
     if (!hasWails()) return;
     try {
       const path = await AppAPI.ExportBackupDialog();
-      if (path) this.showToast(fmt(uk.toastBackupExported, { path }));
+      if (path) this.showToast(fmt(L().toastBackupExported, { path }));
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -720,7 +771,7 @@ class WikiApp {
     try {
       const res = await AppAPI.ImportBackupDialog();
       if (!res) return;
-      this.showToast(fmt(uk.toastBackupImported, {
+      this.showToast(fmt(L().toastBackupImported, {
         sn: res.snippetsAdded || 0,
         sc: res.scriptsAdded || 0,
       }));
@@ -728,7 +779,7 @@ class WikiApp {
       await this.reloadList();
       if (this.selected) await this.reloadDetail();
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -752,7 +803,7 @@ class WikiApp {
     const command = (fields.command || '').trim();
     const tags = (fields.tags || '').trim();
     if (!title || !command) {
-      this.snippetForm = { ...this.snippetForm, open: true, error: uk.snippetValidation };
+      this.snippetForm = { ...this.snippetForm, open: true, error: L().snippetValidation };
       this.paintWiki();
       return;
     }
@@ -774,7 +825,7 @@ class WikiApp {
       }
       this.snippetForm = { open: false, id: 0, title: '', command: '', tags: '', error: '' };
       await this.reloadDetail();
-      this.showToast(uk.toastSnippetSaved);
+      this.showToast(L().toastSnippetSaved);
     } catch (err) {
       this.snippetForm = { ...this.snippetForm, open: true, error: err?.message || String(err) };
       this.paintWiki();
@@ -783,13 +834,13 @@ class WikiApp {
 
   async deleteSnippet(id) {
     if (!hasWails()) return;
-    if (!window.confirm(uk.snippetDeleteConfirm)) return;
+    if (!window.confirm(L().snippetDeleteConfirm)) return;
     try {
       await AppAPI.DeleteSnippet(id);
       await this.reloadDetail();
-      this.showToast(uk.toastSnippetDeleted);
+      this.showToast(L().toastSnippetDeleted);
     } catch (err) {
-      this.showToast(`${uk.statusError}: ${err?.message || err}`);
+      this.showToast(`${L().statusError}: ${err?.message || err}`);
     }
   }
 
@@ -799,7 +850,7 @@ class WikiApp {
       this.detail = await AppAPI.GetProgram(this.selected, false);
       this.paintWiki();
     } catch (err) {
-      this.status = `${uk.statusError}: ${err?.message || err}`;
+      this.status = `${L().statusError}: ${err?.message || err}`;
       this.paintToolbar();
     }
   }
@@ -808,7 +859,7 @@ class WikiApp {
     if (!this.busy || !hasWails()) return;
     try {
       await AppAPI.CancelIndex();
-      this.status = uk.statusCancelled;
+      this.status = L().statusCancelled;
       this.paintToolbar();
     } catch (err) {
       console.error(err);
@@ -819,18 +870,18 @@ class WikiApp {
     if (this.busy || !hasWails()) return;
     this.busy = true;
     this.progress = { done: 0, total: 1 };
-    this.status = uk.updating;
+    this.status = L().updating;
     this.paintToolbar();
     let ok = false;
     try {
       const res = await AppAPI.UpdateIndex();
       const n = (res?.added || 0) + (res?.updated || 0) + (res?.markedGone || 0);
-      this.status = fmt(uk.statusUpdated, { n });
+      this.status = fmt(L().statusUpdated, { n });
       ok = true;
     } catch (err) {
       console.error(err);
       const msg = err?.message || String(err);
-      this.status = /скасов/i.test(msg) ? uk.statusCancelled : `${uk.statusError}: ${msg}`;
+      this.status = isCancelledMessage(msg) ? L().statusCancelled : `${L().statusError}: ${msg}`;
     }
     this.busy = false;
     this.progress = null;
@@ -844,20 +895,20 @@ class WikiApp {
     if (this.busy || !hasWails()) return;
     this.busy = true;
     this.progress = { done: 0, total: 1 };
-    this.status = uk.updating;
+    this.status = L().updating;
     this.mode = 'all';
     this.paintToolbar();
     try {
       const res = await AppAPI.SyncRepoCatalog();
       if (res?.status === 'cache_empty') {
-        this.status = res.hint || uk.statusCacheEmpty;
+        this.status = res.hint || L().statusCacheEmpty;
       } else {
-        this.status = fmt(uk.statusCatalog, { n: res?.added || 0 });
+        this.status = fmt(L().statusCatalog, { n: res?.added || 0 });
       }
     } catch (err) {
       console.error(err);
       const msg = err?.message || String(err);
-      this.status = /скасов/i.test(msg) ? uk.statusCancelled : `${uk.statusError}: ${msg}`;
+      this.status = isCancelledMessage(msg) ? L().statusCancelled : `${L().statusError}: ${msg}`;
     }
     this.busy = false;
     this.progress = null;

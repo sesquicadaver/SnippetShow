@@ -9,10 +9,13 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+
+	"snippetshow/internal/i18n"
 )
 
 // ErrUnavailable means no clipboard backend worked on this session.
-var ErrUnavailable = errors.New("clipboard: жоден бекенд недоступний (wl-copy / xclip / xsel)")
+// Message detail follows the active UI locale (SS-67).
+var ErrUnavailable = errors.New("clipboard: unavailable")
 
 // Copy writes text to the system clipboard using Wayland then X11 fallbacks.
 func Copy(text string) error {
@@ -57,9 +60,9 @@ func Copy(text string) error {
 		return nil
 	}
 	if len(errs) == 0 {
-		return ErrUnavailable
+		return fmt.Errorf("%w: %s", ErrUnavailable, i18n.T("clipboard.unavailable"))
 	}
-	return fmt.Errorf("%w: %s", ErrUnavailable, strings.Join(errs, "; "))
+	return fmt.Errorf("%w: %s: %s", ErrUnavailable, i18n.T("clipboard.unavailable"), strings.Join(errs, "; "))
 }
 
 // pipeTo runs cmd with args, writing text to stdin.

@@ -5,9 +5,15 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"snippetshow/internal/i18n"
 )
 
 func TestExpandBraceAlternatives(t *testing.T) {
+	prev := i18n.Locale()
+	t.Cleanup(func() { i18n.SetLocale(prev) })
+	i18n.SetLocale(i18n.UK)
+
 	opts := ExpandBraceAlternatives("-ao{a|s|t|u}", "set overwrite mode")
 	if len(opts) != 4 {
 		t.Fatalf("got %d opts: %+v", len(opts), opts)

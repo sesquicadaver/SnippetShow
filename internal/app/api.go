@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"snippetshow/internal/db"
+	"snippetshow/internal/i18n"
 	"snippetshow/internal/index"
 	"snippetshow/internal/manparser"
 	"snippetshow/internal/scanner"
@@ -70,11 +71,11 @@ type ProgramDetail struct {
 
 // SearchResultDTO is an FTS hit for the UI.
 type SearchResultDTO struct {
-	ProgramID   int64  `json:"programId"`
-	Name        string `json:"name"`
-	Summary     string `json:"summary"`
+	ProgramID   int64   `json:"programId"`
+	Name        string  `json:"name"`
+	Summary     string  `json:"summary"`
 	Rank        float64 `json:"rank"`
-	IsInstalled bool   `json:"isInstalled"`
+	IsInstalled bool    `json:"isInstalled"`
 }
 
 // ListQuery is the Wiki navigator filter contract (P2-4…P2-6 / D13).
@@ -136,23 +137,28 @@ func (a *API) SetProgressHandler(h ProgressHandler) {
 	a.onProgress = h
 }
 
-// Info returns fixed brand and path decisions (D1–D4).
+// Info returns fixed brand and path decisions (D1–D4 / SS-67).
 func (a *API) Info() Info {
 	return Info{
 		Name:     "SnippetShow",
 		Subtitle: "Linux Command Wiki & Script Builder",
 		Module:   "snippetshow",
 		DBPath:   db.DefaultPath,
-		UILocale: "uk",
+		UILocale: i18n.Locale(),
 		Phase:    "4",
 		Frontend: "vanilla-js",
 		License:  "MIT",
 	}
 }
 
+// SetUILocale switches Go user-facing message locale (SS-67). Returns normalized code.
+func (a *API) SetUILocale(locale string) string {
+	return i18n.SetLocale(locale)
+}
+
 // PhaseStatus is a human-readable build stage marker for the shell UI.
 func (a *API) PhaseStatus() string {
-	return "Фаза 4: Script Builder, JSON backup, збірка Ubuntu/Arch/Fedora"
+	return i18n.T("phase.status")
 }
 
 func (a *API) ensure() error {
@@ -212,14 +218,14 @@ func (a *API) ScanInstalled() (index.UpdateResult, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	a.emit(ProgressEvent{Phase: "scan", Message: "Сканування встановлених програм"})
+	a.emit(ProgressEvent{Phase: "scan", Message: i18n.T("scan.installed")})
 	res, err := a.updater.FirstRun(ctx)
 	if err != nil {
 		return res, err
 	}
 	a.emit(ProgressEvent{
 		Phase:   "done",
-		Message: fmt.Sprintf("Оновлено %d пакетів", res.Added+res.Updated+res.MarkedGone),
+		Message: i18n.T("index.updated", res.Added+res.Updated+res.MarkedGone),
 	})
 	return res, nil
 }
@@ -229,7 +235,7 @@ func (a *API) beginLongOp(timeout time.Duration) (context.Context, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.updating {
-		return nil, fmt.Errorf("оновлення індексу вже виконується")
+		return nil, fmt.Errorf("%s", i18n.T("index.busy"))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	a.updating = true
@@ -299,15 +305,15 @@ func (a *API) UpdateIndex() (index.UpdateResult, error) {
 	a.endLongOp()
 
 	if isCancelErr(err) || isCancelErr(ctx.Err()) {
-		a.emit(ProgressEvent{Phase: "cancelled", Message: "Скасовано"})
-		return res, fmt.Errorf("скасовано")
+		a.emit(ProgressEvent{Phase: "cancelled", Message: i18n.T("cancelled.title")})
+		return res, fmt.Errorf("%s", i18n.T("cancelled"))
 	}
 	if err != nil {
 		return res, err
 	}
 	a.emit(ProgressEvent{
 		Phase:   "done",
-		Message: fmt.Sprintf("Оновлено %d пакетів", res.Added+res.Updated+res.MarkedGone),
+		Message: i18n.T("index.updated", res.Added+res.Updated+res.MarkedGone),
 	})
 	return res, nil
 }
@@ -335,8 +341,8 @@ func (a *API) SyncRepoCatalog() (index.CatalogSyncResult, error) {
 	close(progress)
 	<-done
 	if isCancelErr(err) || isCancelErr(ctx.Err()) {
-		a.emit(ProgressEvent{Phase: "cancelled", Message: "Скасовано"})
-		return res, fmt.Errorf("скасовано")
+		a.emit(ProgressEvent{Phase: "cancelled", Message: i18n.T("cancelled.title")})
+		return res, fmt.Errorf("%s", i18n.T("cancelled"))
 	}
 	return res, err
 }
@@ -369,7 +375,7 @@ func (a *API) GetProgram(name string, parseMan bool) (*ProgramDetail, error) {
 	if parseMan && p.IsInstalled && p.IsFavorite && !p.ManParsed && p.ManStatus != db.ManStatusAbsent {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		a.emit(ProgressEvent{Phase: "parse", Message: "Парсинг man: " + name})
+		a.emit(ProgressEvent{Phase: "parse", Message: i18n.T("parse.man.name", name)})
 		if err := a.updater.ParseProgram(ctx, name); err != nil {
 			parseWarning = err.Error()
 			_ = a.store.SetManStatus(p.ID, db.ManStatusAbsent, false)
@@ -391,7 +397,7 @@ func (a *API) GetProgram(name string, parseMan bool) (*ProgramDetail, error) {
 	dto := ProgramDetail{Program: toDTO(p), Snippets: []SnippetDTO{}, ParseWarning: parseWarning}
 	if p.IsFavorite && (p.ManStatus == db.ManStatusAbsent || (parseWarning != "" && len(cmds) == 0)) {
 		if parseWarning == "" {
-			parseWarning = "Man-сторінка відсутня або не розпарсена"
+			parseWarning = i18n.T("man.missing_page")
 		}
 		dto.ParseWarning = parseWarning
 	}
@@ -471,10 +477,10 @@ func (a *API) GetRawMan(name string) (string, error) {
 		return "", err
 	}
 	if !p.IsInstalled {
-		return "", fmt.Errorf("man недоступний для невстановленої програми %q (D6)", name)
+		return "", fmt.Errorf("%s", i18n.T("man.unavailable", name))
 	}
 	if !p.IsFavorite {
-		return "", fmt.Errorf("man лише для обраних програм (D13)")
+		return "", fmt.Errorf("%s", i18n.T("man.favorites_only"))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -604,7 +610,7 @@ func (a *API) InstallCommandFor(pkg string) (string, error) {
 	}
 	cmd := scanner.InstallCommand(pm, strings.TrimSpace(pkg))
 	if cmd == "" {
-		return "", fmt.Errorf("невідомий пакетний менеджер")
+		return "", fmt.Errorf("%s", i18n.T("pm.unknown"))
 	}
 	return cmd, nil
 }
