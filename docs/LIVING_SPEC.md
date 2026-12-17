@@ -1,5 +1,7 @@
 # Living Specification — матриця вимог → модуль → тести
 
+> Мова: **Українська** · [English (LIVING_SPEC.en.md)](LIVING_SPEC.en.md)
+
 Канонічна матриця відповідності після зняття `TOR_base.md` (SS-53). Колонка «ТЗ§» зберігає історичні номери секцій початкового ТЗ для трасування; живі рішення — [`DECISIONS.md`](DECISIONS.md) (D1–D13). Оновлювати після кожної фази/модуля. Статуси: `planned` | `stub` | `partial` | `done`.
 
 | ТЗ§ | Вимога (коротко) | Модуль | Тест | Статус |
@@ -22,6 +24,7 @@
 | D1–D12 | Рішення старту + v0.1; M11 packages≠commands (SS-29) | `docs/DECISIONS.md`, `internal/db` (`packages`), `internal/app` | `db_test.go`, `api_test.go`; schema v2 | done |
 | D3 / SS-67 | UI + docs uk/en: locale table, switcher, persist, Go messages, README.md + README.en.md | `frontend/src/i18n/{index,uk,en}.js`, `internal/i18n`, toolbar/shell, `App.SetUILocale` | `i18n_test.mjs`, `i18n_test.go`, `api_test.go` (SetUILocale/PhaseStatus) | done |
 | D3 / SS-68 | EN README screenshot (locale en chrome) | `Screenshots/Scr1.en.png`, `README.en.md` | visual (README embed) | done |
+| D3 / SS-69 | Повна двомовність docs (пари для docs/ + dist-notes) | `docs/*.en.md`, `build/dist-notes-*.en.md`, README cross-links | docs inventory / audit | done |
 
 Посилання на цей файл обов’язкове в MR після змін модулів.
 
@@ -46,3 +49,4 @@
 | `ExportScriptFile` / `ExportScriptDialog` / `RunScript` | експорт `.sh` (+x) і Run скрипту (temp scrub M5) |
 | `ListCustomScripts` / `SaveCustomScript` / `LoadCustomScript` / `DeleteCustomScript` | CRUD `custom_scripts` |
 | `ExportBackup` / `ImportBackup` / `ExportBackupDialog` / `ImportBackupDialog` | JSON backup `version: 1` |
+| `SetUILocale` | локаль UI для Go progress/errors (SS-67) |

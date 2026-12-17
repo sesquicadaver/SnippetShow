@@ -1,5 +1,7 @@
 # TODO / FIXME — виявлені заглушки та дефекти
 
+> Мова: **Українська** · [English (TODO_FIXME.en.md)](TODO_FIXME.en.md)
+
 Правило anti-stub: заглушки дозволені лише як тимчасові Phase-маркери з записом тут. У release path MVP їх не лишати. Канон вимог: [`DECISIONS.md`](DECISIONS.md) + [`LIVING_SPEC.md`](LIVING_SPEC.md) (`TOR_base.md` знято, SS-53).
 
 ## Закрито у Phase 1
@@ -84,6 +86,7 @@
 | SS-53 | Docs refresh: зняти `TOR_base.md`, переписати README, гігієна гілок | **done** — канон: DECISIONS / LIVING_SPEC / ROADMAP / TODO / NFR |
 | SS-67 | Двомовні docs + UI uk/en | **done** — `i18n` FE+Go; switcher; README.md / README.en.md; D3 оновлено |
 | SS-68 | EN screenshot у README.en.md | **done** — `Screenshots/Scr1.en.png` (EN chrome); README.en.md посилається на нього |
+| SS-69 | Не вся документація двомовна | **done** — EN-пари для docs/ + dist-notes; cross-links; README.en → EN docs |
 
 ## Відомі обмеження Core / Wiki / Builder
 

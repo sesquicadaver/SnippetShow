@@ -1,5 +1,7 @@
 # Черга виправлень / post-MVP
 
+> Мова: **Українська** · [English (ROADMAP_FIXES.en.md)](ROADMAP_FIXES.en.md)
+
 Канонічна черга після MVP. Рішення — у [`DECISIONS.md`](DECISIONS.md) (D1–D13). Living Spec — [`LIVING_SPEC.md`](LIVING_SPEC.md). Початкове `TOR_base.md` знято (SS-53).
 
 ## OPEN
@@ -70,6 +72,7 @@
 | FIX-SS-53 | Docs refresh + branch hygiene | remove `TOR_base.md`; rewrite README; prune stale remote branches; keep D1–D13 |
 | FIX-SS-67 | Bilingual UI + docs (uk/en) | locale tables; switcher+persist; Go `internal/i18n`; README.md + README.en.md; closes POST-03 |
 | FIX-SS-68 | English README screenshot | `Screenshots/Scr1.en.png` + README.en.md img (mirrors UA Scr1 pattern) |
+| FIX-SS-69 | Повна двомовність проєктної документації | `docs/*.en.md` + `build/dist-notes-*.en.md`; README.en → EN-пари |
 
 ## Backlog (після v0.1 / відкладено)
 

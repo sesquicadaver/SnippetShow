@@ -1,5 +1,7 @@
 # Dist notes — Arch / Manjaro / EndeavourOS
 
+> Мова: **Українська** · [English (dist-notes-arch.en.md)](dist-notes-arch.en.md)
+
 **Політика v0.1 (D12):** Arch smoke **не обов’язковий** для тегу. Статус: **deferred** — після готовності базової системи (зафіксовано 2026-11-14). Best-effort нотатки нижче лишаються валідними.
 
 ## Для збірки

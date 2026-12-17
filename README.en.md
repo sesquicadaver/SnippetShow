@@ -13,7 +13,7 @@
 | Platforms | Debian/Ubuntu, Arch, Fedora — **Linux only** |
 | License | [MIT](LICENSE) |
 
-Canonical docs: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D1–D13) · [`docs/LIVING_SPEC.md`](docs/LIVING_SPEC.md) · [`docs/ROADMAP_FIXES.md`](docs/ROADMAP_FIXES.md) · [`docs/TODO_FIXME.md`](docs/TODO_FIXME.md) · [`docs/NFR_NOTES.md`](docs/NFR_NOTES.md).
+Canonical docs: [`docs/DECISIONS.en.md`](docs/DECISIONS.en.md) (D1–D13) · [`docs/LIVING_SPEC.en.md`](docs/LIVING_SPEC.en.md) · [`docs/ROADMAP_FIXES.en.md`](docs/ROADMAP_FIXES.en.md) · [`docs/TODO_FIXME.en.md`](docs/TODO_FIXME.en.md) · [`docs/NFR_NOTES.en.md`](docs/NFR_NOTES.en.md).
 
 ## Features (state of `main`)
 
@@ -34,7 +34,7 @@ System content (man pages, whatis, PM Section names, package summaries) is **not
 
 ## Requirements
 
-Two dependency sets: **toolchain to build from source** and **shared libs to run an already-built ELF**. Dist details: [`build/dist-notes-ubuntu.md`](build/dist-notes-ubuntu.md), [`build/dist-notes-arch.md`](build/dist-notes-arch.md), [`build/dist-notes-fedora.md`](build/dist-notes-fedora.md) (Ukrainian install notes; package/command names are the same).
+Two dependency sets: **toolchain to build from source** and **shared libs to run an already-built ELF**. Dist details: [`build/dist-notes-ubuntu.en.md`](build/dist-notes-ubuntu.en.md), [`build/dist-notes-arch.en.md`](build/dist-notes-arch.en.md), [`build/dist-notes-fedora.en.md`](build/dist-notes-fedora.en.md).
 
 ### Build dependencies
 
