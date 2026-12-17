@@ -21,6 +21,7 @@
 | §5 | NFR cold start / search / RSS | `docs/NFR_NOTES.md`, `internal/db/fts_bench_test.go`, `scripts/ubuntu-dist-smoke.sh` | FTS@3000 **done** (≤50 ms); Ubuntu ELF cold ≈107 ms / idle ≈216 MiB (**D9**) | partial (cold/RSS notes) |
 | D1–D12 | Рішення старту + v0.1; M11 packages≠commands (SS-29) | `docs/DECISIONS.md`, `internal/db` (`packages`), `internal/app` | `db_test.go`, `api_test.go`; schema v2 | done |
 | D3 / SS-67 | UI + docs uk/en: locale table, switcher, persist, Go messages, README.md + README.en.md | `frontend/src/i18n/{index,uk,en}.js`, `internal/i18n`, toolbar/shell, `App.SetUILocale` | `i18n_test.mjs`, `i18n_test.go`, `api_test.go` (SetUILocale/PhaseStatus) | done |
+| D3 / SS-68 | EN README screenshot (locale en chrome) | `Screenshots/Scr1.en.png`, `README.en.md` | visual (README embed) | done |
 
 Посилання на цей файл обов’язкове в MR після змін модулів.
 

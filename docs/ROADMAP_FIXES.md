@@ -69,6 +69,7 @@
 | FIX-SS-52 | Bootstrap enrich when categories empty | warm names-only DB: queue EnrichMetadata not only on `added > 0` |
 | FIX-SS-53 | Docs refresh + branch hygiene | remove `TOR_base.md`; rewrite README; prune stale remote branches; keep D1–D13 |
 | FIX-SS-67 | Bilingual UI + docs (uk/en) | locale tables; switcher+persist; Go `internal/i18n`; README.md + README.en.md; closes POST-03 |
+| FIX-SS-68 | English README screenshot | `Screenshots/Scr1.en.png` + README.en.md img (mirrors UA Scr1 pattern) |
 
 ## Backlog (після v0.1 / відкладено)
 
