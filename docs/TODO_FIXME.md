@@ -83,6 +83,7 @@
 | SS-52 | Section filter лише «Усі секції» на warm DB | **done** — bootstrap `queueEnrich` коли categories порожні (не лише `added > 0`) |
 | SS-53 | Docs refresh: зняти `TOR_base.md`, переписати README, гігієна гілок | **done** — канон: DECISIONS / LIVING_SPEC / ROADMAP / TODO / NFR |
 | SS-67 | Двомовні docs + UI uk/en | **done** — `i18n` FE+Go; switcher; README.md / README.en.md; D3 оновлено |
+| SS-68 | EN screenshot у README.en.md | **done** — `Screenshots/Scr1.en.png` (EN chrome); README.en.md посилається на нього |
 
 ## Відомі обмеження Core / Wiki / Builder
 

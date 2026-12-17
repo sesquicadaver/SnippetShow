@@ -29,7 +29,7 @@ Canonical docs: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D1–D13) · [`docs/LI
 System content (man pages, whatis, PM Section names, package summaries) is **not** translated by the app.
 
 <p align="center">
-  <img src="Screenshots/Scr1.png" alt="SnippetShow — list and wiki" width="90%" />
+  <img src="Screenshots/Scr1.en.png" alt="SnippetShow — list and wiki" width="90%" />
 </p>
 
 ## Requirements
